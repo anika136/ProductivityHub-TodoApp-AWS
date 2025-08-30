@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - ProductivityHub</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .card-body { padding: 2rem; }
+        .add-form { display: flex; gap: 1rem; margin-bottom: 2rem; align-items: center; }
+        .add-form input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+        .todo-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-bottom: 1px solid #eee; }
+        .todo-item:last-child { border-bottom: none; }
+        .todo-title { flex: 1; }
+        .todo-title.completed { text-decoration: line-through; opacity: 0.6; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <h1>My Tasks</h1>
+        
+        <!-- Add new task form -->
+        <div class="card">
+            <div class="card-body">
+                <h3>Add New Task</h3>
+                <form id="addTaskForm" class="add-form">
+                    <input type="text" id="taskTitle" placeholder="What needs to be done?" required>
+                    <select id="taskList">
+                        <% if (todoLists && todoLists.length > 0) { %>
+                            <% todoLists.forEach(list => { %>
+                                <option value="<%= list.id %>"><%= list.name %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                    <button type="submit" class="btn">Add Task</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Tasks list -->
+        <div class="card">
+            <div class="card-body">
+                <h3>All Tasks</h3>
+                <div id="todosList">
+                    <% if (todos && todos.length > 0) { %>
+                        <% todos.forEach(todo => { %>
+                            <div class="todo-item" data-id="<%= todo.id %>">
+                                <input type="checkbox" <%= todo.completed ? 'checked' : '' %> onchange="toggleTodo(<%= todo.id %>)">
+                                <div class="todo-title <%= todo.completed ? 'completed' : '' %>">
+                                    <%= todo.title %>
+                                    <% if (todo.list_name) { %>
+                                        <small style="color: #666;">(<%= todo.list_name %>)</small>
+                                    <% } %>
+                                </div>
+                                <% if (todos && todos.length > 0) { %>
+    <% todos.forEach(todo => { %>
+        <div class="todo-item" data-id="<%= todo.id %>">
+            <input type="checkbox" <%= todo.completed ? 'checked' : '' %> onchange="toggleTodo('<%= todo.id %>')">
+            <div class="todo-title <%= todo.completed ? 'completed' : '' %>">
+                <%= todo.title %>
+                <% if (todo.list_name) { %>
+                    <small style="color: #666;">(<%= todo.list_name %>)</small>
+                <% } %>
+            </div>
+            <button class="delete-btn" onclick="deleteTodo('<%= todo.id %>')">Delete</button>
+        </div>
+    <% }) %>
+<% } else { %>
+    <p>No tasks yet. Add your first task above!</p>
+<% } %>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <p>No tasks yet. Add your first task above!</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add new task
+        document.getElementById('addTaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('taskTitle').value.trim();
+            const listId = document.getElementById('taskList').value;
+            
+            if (!title) return;
+            
+            try {
+                const response = await fetch('/api/todos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, listId })
+                });
+                
+                if (response.ok) {
+                    location.reload(); // Refresh the page to show new task
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to add task');
+            }
+        });
+        
+        // Toggle task completion
+        async function toggleTodo(id) {
+            try {
+                const checkbox = document.querySelector(`[data-id="${id}"] input[type="checkbox"]`);
+                const title = document.querySelector(`[data-id="${id}"] .todo-title`);
+                
+                const response = await fetch(`/api/todos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed: checkbox.checked })
+                });
+                
+                if (response.ok) {
+                    title.classList.toggle('completed', checkbox.checked);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        // Delete todo
+        async function deleteTodo(id) {
+            if (!confirm('Delete this task?')) return;
+            
+            try {
+                const response = await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    document.querySelector(`[data-id="${id}"]`).remove();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

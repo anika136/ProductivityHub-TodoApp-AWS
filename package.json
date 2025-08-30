@@ -1,0 +1,26 @@
+{
+  "name": "productivity-platform",
+  "version": "2.0.0",
+  "description": "A comprehensive productivity platform with todos, projects, notes, and calendar",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "bcrypt": "^5.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "sqlite3": "^5.1.6",
+    "express-session": "^1.17.3",
+    "express-rate-limit": "^6.7.0",
+    "helmet": "^7.0.0",
+    "express-validator": "^7.0.1",
+    "moment": "^2.29.4",
+    "uuid": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
